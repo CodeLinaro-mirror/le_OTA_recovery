@@ -2961,6 +2961,11 @@ Value* setupInactiveDmcryptDevice(const char* name, State* state, int argc, Expr
     char inactive_partition[PART_NAME_LENGTH];
     snprintf(inactive_partition, PART_NAME_LENGTH, "%s%s", partition, slot_suffix_arr[inactive_slot]);
     char *inactive_block_device = getMtdBlock(inactive_partition);
+    if (inactive_block_device == NULL || inactive_block_device[0] == '\0') {
+        free(inactive_block_device); /* free NULL is safe; free empty string on lookup failure */
+        fprintf(stderr, "Failed to get inactive block device for partition: %s\n", inactive_partition);
+        return StringValue(strdup(""));
+    }
 #else
     if (strncmp(partition, "rootfs", strlen("rootfs")) == 0)
       partition = strdup("system");
